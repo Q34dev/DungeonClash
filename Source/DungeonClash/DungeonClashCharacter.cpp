@@ -515,24 +515,29 @@ void ADungeonClashCharacter::DodgeRollTimelineFinished()
 
 void ADungeonClashCharacter::DoHeal()
 {
+	bool canHeal = true;
+
 	// can only heal if is on the ground
-	if (!GetCharacterMovement()->IsMovingOnGround()) return;
+	if (!GetCharacterMovement()->IsMovingOnGround()) canHeal = false;
 
 	// cant heal if is currently dodge rolling
-	if (bIsDodgeRolling) return;
+	if (bIsDodgeRolling) canHeal = false;
 
 	// if is in a situation in which cant jump then also cant heal
-	if (bJumpingDisabled) return;
+	if (bJumpingDisabled) canHeal = false;
 
-	if (!IsValid(HealthComp)) return;
+	if (!IsValid(HealthComp)) canHeal = false;
 
-	if (GetHealthPotionCount() <= 0 || HealthComp->HasFullHealth())
-	{// if the player doesnt have any health potions or is already on full health
-		
+	// if the player doesnt have any health potions or is already on full health
+	if (GetHealthPotionCount() <= 0 || HealthComp->HasFullHealth()) canHeal = false;
+	
+	if (!canHeal)
+	{
 		// play the cant heal sound
 		PlaySound(sb_CantHeal, .6f);
 		return;
 	}
+
 	// if the player has any health potions and doesn't have full health yet:
 
 	// decrease the potion count

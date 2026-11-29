@@ -214,6 +214,9 @@ void AEnemyCharacter::DeactivateEnemy()
 
 void AEnemyCharacter::PlaySound(USoundBase* SB, float volumeMultiplier, float pitchRandomizeRange)
 {
+	// check if the enemy is not deactived
+	if (IsHidden()) return;
+
 	if (!IsValid(SB)) return;
 	if (!IsValid(GetWorld())) return;
 
