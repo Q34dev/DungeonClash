@@ -68,6 +68,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Audio")
 	USoundBase* sb_HitFinish;
 
+	UPROPERTY(EditAnywhere, Category = "VFX")
+	UParticleSystem* ps_SwordHit;
+
 	UPROPERTY(BlueprintReadWrite)
 	bool bIsAttacking;
 	UPROPERTY(BlueprintReadWrite)

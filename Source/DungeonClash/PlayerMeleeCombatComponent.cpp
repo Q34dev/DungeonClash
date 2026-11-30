@@ -239,6 +239,9 @@ void UPlayerMeleeCombatComponent::Hit(UHealthComponent* HitActor)
 
 	// shake the camera
 	UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->StartCameraShake(UHitCamShake::StaticClass());
+	
+	// spawn the sword hit vfx
+	UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_SwordHit, HitActor->GetOwner()->GetActorLocation());
 }
 
 void UPlayerMeleeCombatComponent::OnSwordOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
