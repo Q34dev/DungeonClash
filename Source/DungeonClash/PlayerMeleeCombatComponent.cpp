@@ -200,7 +200,7 @@ void UPlayerMeleeCombatComponent::AttackCooldownFinished()
 	bIsAttackOnCooldown = false;
 }
 
-void UPlayerMeleeCombatComponent::Hit(UHealthComponent* HitActor)
+void UPlayerMeleeCombatComponent::Hit(UHealthComponent* HitActor, FVector hitPoint)
 {
 	// check if is the finishing hit
 	bool finishHit = attackComboIndex == 2;
@@ -241,7 +241,7 @@ void UPlayerMeleeCombatComponent::Hit(UHealthComponent* HitActor)
 	UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->StartCameraShake(UHitCamShake::StaticClass());
 	
 	// spawn the sword hit vfx
-	UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_SwordHit, HitActor->GetOwner()->GetActorLocation());
+	UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_SwordHit, hitPoint);
 }
 
 void UPlayerMeleeCombatComponent::OnSwordOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
@@ -251,13 +251,27 @@ void UPlayerMeleeCombatComponent::OnSwordOverlapBegin(UPrimitiveComponent* Overl
 	if (OtherActor == GetOwner()) return;
 	
 	// check if the hit actor has a health component
-	UHealthComponent* hitHealthComp = OtherActor->GetComponentByClass<UHealthComponent>();
-	if (!IsValid(hitHealthComp)) return;
+	UHealthComponent* HitHealthComp = OtherActor->GetComponentByClass<UHealthComponent>();
+	if (!IsValid(HitHealthComp)) return;
 
 	// check if the hit collision component was the hitbox of the hit actor
-	if (hitHealthComp->Hitbox != OtherComp) return;
+	if (HitHealthComp->Hitbox != OtherComp) return;
 	
-	Hit(hitHealthComp);
+	FVector hitPoint = OtherActor->GetActorLocation();
+	
+	FHitResult HitRes;
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(OtherActor);
+
+	bool lineTraceHit = GetWorld()->LineTraceSingleByChannel(HitRes, 
+		OtherActor->GetActorLocation(),
+		OverlappedComp->GetComponentLocation(),
+		ECC_Visibility, QueryParams);
+
+	if (lineTraceHit && HitRes.GetComponent() == OverlappedComp)
+		hitPoint = HitRes.ImpactPoint;
+
+	Hit(HitHealthComp, hitPoint);
 }
 
 void UPlayerMeleeCombatComponent::PlaySound(USoundBase* SB)

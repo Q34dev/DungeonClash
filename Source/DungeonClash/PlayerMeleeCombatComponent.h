@@ -95,7 +95,7 @@ public:
 	void AttackCooldownFinished();
 	bool bIsAttackOnCooldown = false;
 
-	void Hit(UHealthComponent* HitActor);
+	void Hit(UHealthComponent* HitActor, FVector hitPoint);
 
 	// Sword collision
 	UFUNCTION()
