@@ -41,6 +41,10 @@ void UHealthComponent::TakeDamage(float damage)
 	// play the damage taken sound
 	PlaySound(sb_DamageTaken, .8f, .2f);
 
+	// spawn the damage taken particles
+	if (ps_DamageTaken != NULL)
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_DamageTaken, GetOwner()->GetActorLocation());
+
 	if (currentHealth <= 0.f)
 	{
 		// die

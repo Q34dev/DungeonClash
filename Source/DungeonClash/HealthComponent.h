@@ -80,6 +80,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Audio")
 	USoundBase* sb_Death;
 
+	// Damage taken particles
+	UPROPERTY(EditAnywhere, Category = "VFX")
+	UParticleSystem* ps_DamageTaken;
+
 private:
 	void PlaySound(USoundBase* SB, float volumeMultiplier = 1.f, float pitchRandomizeRange = .0f);
 };

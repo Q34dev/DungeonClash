@@ -200,18 +200,22 @@ void UPlayerMeleeCombatComponent::AttackCooldownFinished()
 	bIsAttackOnCooldown = false;
 }
 
-void UPlayerMeleeCombatComponent::Hit(UHealthComponent* HitActor, FVector hitPoint)
+void UPlayerMeleeCombatComponent::Hit(AActor* HitActor, UPrimitiveComponent* HitComp, FVector hitPoint)
 {
 	// check if is the finishing hit
-	bool finishHit = attackComboIndex == 2;
-	float dealtDamage = finishHit ? attackFinishDamage : attackComboDamage;
+	bool finishingHit = attackComboIndex == 2;
 
-	// deal damage to the hit actor
-	HitActor->TakeDamage(dealtDamage);
-	
-	if (IsValid(HitActor->GetOwner()))
-	{
-		ACharacter* HitCharacter = Cast<ACharacter>(HitActor->GetOwner());
+	UHealthComponent* HitActorHealthComp = HitActor->GetComponentByClass<UHealthComponent>();
+	if (IsValid(HitActorHealthComp) && HitActorHealthComp->Hitbox == HitComp)
+	{ // if the hit actor has a health component
+	  // and the hit collision component is the hitbox of the hit actor
+
+		float dealtDamage = finishingHit ? attackFinishDamage : attackComboDamage;
+
+		// deal damage to the hit actor
+		HitActorHealthComp->TakeDamage(dealtDamage);
+
+		ACharacter* HitCharacter = Cast<ACharacter>(HitActor);
 		if (IsValid(HitCharacter))
 		{
 			UCharacterMovementComponent* MovComp = HitCharacter->GetCharacterMovement();
@@ -226,22 +230,24 @@ void UPlayerMeleeCombatComponent::Hit(UHealthComponent* HitActor, FVector hitPoi
 				KnockbackDir.Normalize();
 				KnockbackDir.Z = attackKnockbackDirZ;
 
-				float knockbackForce = finishHit ? attackFinishKnockbackForce : attackComboKnockbackForce;
+				float knockbackForce = finishingHit ? attackFinishKnockbackForce : attackComboKnockbackForce;
 
 				HitCharacter->LaunchCharacter(KnockbackDir * knockbackForce, true, true);
 			}
 		}
 	}
+	else return;
 
 	// play the hit sounds
 	PlaySound(sb_HitCombo);
-	if (finishHit) PlaySound(sb_HitFinish);
+	if (finishingHit) PlaySound(sb_HitFinish);
 
 	// shake the camera
 	UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->StartCameraShake(UHitCamShake::StaticClass());
 	
-	// spawn the sword hit vfx
-	UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_SwordHit, hitPoint);
+	// spawn the sword hit particles
+	if (ps_SwordHit != NULL)
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_SwordHit, hitPoint);
 }
 
 void UPlayerMeleeCombatComponent::OnSwordOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
@@ -250,20 +256,13 @@ void UPlayerMeleeCombatComponent::OnSwordOverlapBegin(UPrimitiveComponent* Overl
 	if (!IsValid(OtherActor)) return;
 	if (OtherActor == GetOwner()) return;
 	
-	// check if the hit actor has a health component
-	UHealthComponent* HitHealthComp = OtherActor->GetComponentByClass<UHealthComponent>();
-	if (!IsValid(HitHealthComp)) return;
-
-	// check if the hit collision component was the hitbox of the hit actor
-	if (HitHealthComp->Hitbox != OtherComp) return;
-	
 	FVector hitPoint = OtherActor->GetActorLocation();
-	
+
 	FHitResult HitRes;
 	FCollisionQueryParams QueryParams;
 	QueryParams.AddIgnoredActor(OtherActor);
 
-	bool lineTraceHit = GetWorld()->LineTraceSingleByChannel(HitRes, 
+	bool lineTraceHit = GetWorld()->LineTraceSingleByChannel(HitRes,
 		OtherActor->GetActorLocation(),
 		OverlappedComp->GetComponentLocation(),
 		ECC_Visibility, QueryParams);
@@ -271,7 +270,7 @@ void UPlayerMeleeCombatComponent::OnSwordOverlapBegin(UPrimitiveComponent* Overl
 	if (lineTraceHit && HitRes.GetComponent() == OverlappedComp)
 		hitPoint = HitRes.ImpactPoint;
 
-	Hit(HitHealthComp, hitPoint);
+	Hit(OtherActor, OtherComp, hitPoint);
 }
 
 void UPlayerMeleeCombatComponent::PlaySound(USoundBase* SB)
