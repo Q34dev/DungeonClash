@@ -72,6 +72,10 @@ void AEnemyManager::SpawnEnemy()
 	{
 		UGameplayStatics::PlaySoundAtLocation(GetWorld(), sb_EnemySpawn, SpawnLocation);
 	}
+
+	// spawn the enemy spawn particles
+	if (ps_EnemySpawn != NULL)
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_EnemySpawn, SpawnLocation);
 }
 
 void AEnemyManager::StartWave(int waveIndex)

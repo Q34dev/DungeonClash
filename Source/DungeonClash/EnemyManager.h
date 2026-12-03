@@ -40,6 +40,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Audio")
 	USoundBase* sb_BarrierClose;
 
+	// Enemy spawn particles
+	UPROPERTY(EditAnywhere, Category = "VFX")
+	UParticleSystem* ps_EnemySpawn;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
