@@ -206,9 +206,12 @@ void UPlayerMeleeCombatComponent::Hit(AActor* HitActor, UPrimitiveComponent* Hit
 	bool finishingHit = attackComboIndex == 2;
 
 	UHealthComponent* HitActorHealthComp = HitActor->GetComponentByClass<UHealthComponent>();
-	if (IsValid(HitActorHealthComp) && HitActorHealthComp->Hitbox == HitComp)
+	if (IsValid(HitActorHealthComp) &&
+		HitActorHealthComp->Hitbox == HitComp &&
+		!HitActorHealthComp->bIsDead)
 	{ // if the hit actor has a health component
 	  // and the hit collision component is the hitbox of the hit actor
+	  // and the actor is not dead
 
 		float dealtDamage = finishingHit ? attackFinishDamage : attackComboDamage;
 

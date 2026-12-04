@@ -43,6 +43,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Animation")
 	UAnimMontage* am_Attack;
 
+	// Death animation montage
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Animation")
+	UAnimMontage* am_Death;
+
+	// The death animation duration
+	UPROPERTY(EditAnywhere, Category = "Animation")
+	float deathAnimDuration = 1.f;
+
 	// Enemy attack damage value
 	UPROPERTY(EditAnywhere, Category = "Attack")
 	float attackDamage = 1.f;
@@ -62,6 +70,8 @@ public:
 	UFUNCTION()
 	void OnAttackOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
+	bool IsDead();
+
 	// Methods to set if the enemy should be visible and interacting with the world
 	void ActivateEnemy();
 	void DeactivateEnemy();
@@ -75,6 +85,9 @@ protected:
 	
 	UFUNCTION()
 	void OnDeath();
+	void DeathFinished();
+
+	FTimerHandle DeathTimerHandle;
 
 	bool bShouldDealDamage;
 

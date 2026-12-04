@@ -5,6 +5,7 @@
 #include "EnemyKeys.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "EnemyCharacter.h"
 
 UBTT_ChasePlayer::UBTT_ChasePlayer(FObjectInitializer const& a_pObjectInit)
 {
@@ -15,6 +16,16 @@ EBTNodeResult::Type UBTT_ChasePlayer::ExecuteTask(UBehaviorTreeComponent& a_pBeh
 {
 	// get AI controller
 	auto const pAIController = Cast<AEnemyAIController>(a_pBehaviorTreeComp.GetAIOwner());
+
+	// get enemy character
+	AEnemyCharacter* pEnemy = Cast<AEnemyCharacter>(pAIController->GetPawn());
+	if (IsValid(pEnemy) && pEnemy->IsDead())
+	{ // if the enemy is dead
+		// don't move towards the player
+		// finish task execution
+		FinishLatentTask(a_pBehaviorTreeComp, EBTNodeResult::Succeeded);
+		return EBTNodeResult::Succeeded;
+	}
 
 	bool isPlayerInRange = pAIController->GetBlackboardComp()->GetValueAsBool(EnemyKeys::isPlayerInRange);
 	bool isAttacking = pAIController->GetBlackboardComp()->GetValueAsBool(EnemyKeys::isAttacking);

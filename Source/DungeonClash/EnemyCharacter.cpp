@@ -141,6 +141,13 @@ void AEnemyCharacter::OnAttackOverlapBegin(UPrimitiveComponent* OverlappedComp, 
 	Hit(HitHealthComp);
 }
 
+bool AEnemyCharacter::IsDead()
+{
+	if (!IsValid(HealthComp)) return false;
+
+	return HealthComp->bIsDead;
+}
+
 void AEnemyCharacter::ActivateEnemy()
 {
 	// reset the health value
@@ -239,6 +246,22 @@ void AEnemyCharacter::OnHealthUpdate(float newHealth, float previousHealth, floa
 }
 
 void AEnemyCharacter::OnDeath()
+{
+	// play the death animation
+	if (IsValid(am_Death)) GetMesh()->GetAnimInstance()->Montage_Play(am_Death);
+
+	// start the death timer
+	GetWorld()->GetTimerManager().SetTimer
+	(
+		DeathTimerHandle,
+		this,
+		&AEnemyCharacter::DeathFinished,
+		deathAnimDuration,
+		false
+	);
+}
+
+void AEnemyCharacter::DeathFinished()
 {
 	// deactivate the enemy
 	DeactivateEnemy();

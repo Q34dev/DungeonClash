@@ -16,17 +16,21 @@ EBTNodeResult::Type UBTT_Attack::ExecuteTask(UBehaviorTreeComponent& a_pBehavior
 	// get enemy character
 	AEnemyCharacter* pEnemy = Cast<AEnemyCharacter>(pAIController->GetPawn());
 
-	if (!pAIController->GetBlackboardComp()->GetValueAsBool(EnemyKeys::isAttacking))
-	{ // if the enemy is not attacking yet
+	if (!pEnemy->IsDead())
+	{ // if the enemy is not dead
 
-		// check if player is in range
-		bool bPlayerInRange = pAIController->GetBlackboardComp()->GetValueAsBool(EnemyKeys::isPlayerInRange);
+		if (!pAIController->GetBlackboardComp()->GetValueAsBool(EnemyKeys::isAttacking))
+		{ // if the enemy is not attacking yet
 
-		if (bPlayerInRange)
-		{ // if player is in range
+			// check if player is in range
+			bool bPlayerInRange = pAIController->GetBlackboardComp()->GetValueAsBool(EnemyKeys::isPlayerInRange);
 
-			// run the enemy attack method
-			pEnemy->Attack();
+			if (bPlayerInRange)
+			{ // if player is in range
+
+				// run the enemy attack method
+				pEnemy->Attack();
+			}
 		}
 	}
 
