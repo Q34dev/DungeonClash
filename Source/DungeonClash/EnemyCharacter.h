@@ -59,6 +59,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Audio")
 	USoundBase* sb_Attack;
 
+	// Death particles
+	UPROPERTY(EditAnywhere, Category = "VFX")
+	UParticleSystem* ps_Death;
+
 	void Attack();
 
 	void OnSlashBegin(); // Anim Notify State Start

@@ -266,6 +266,10 @@ void AEnemyCharacter::DeathFinished()
 	// deactivate the enemy
 	DeactivateEnemy();
 
+	// spawn the death particles
+	if (ps_Death != NULL)
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_Death, GetMesh()->GetBoneLocation("spine_04"));
+
 	// get the enemy manager
 	AActor* EnemyManagerActor = UGameplayStatics::GetActorOfClass(GetWorld(), AEnemyManager::StaticClass());
 	if (IsValid(EnemyManagerActor))
