@@ -251,6 +251,13 @@ void UPlayerMeleeCombatComponent::Hit(AActor* HitActor, UPrimitiveComponent* Hit
 	// spawn the sword hit particles
 	if (ps_SwordHit != NULL)
 		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_SwordHit, hitPoint);
+
+	if (finishingHit)
+	{
+		// spawn the sword hit finish particles
+		if (ps_SwordHitFinish != NULL)
+			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ps_SwordHitFinish, hitPoint);
+	}
 }
 
 void UPlayerMeleeCombatComponent::OnSwordOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)

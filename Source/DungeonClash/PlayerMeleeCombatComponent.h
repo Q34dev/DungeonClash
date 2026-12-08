@@ -70,6 +70,8 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "VFX")
 	UParticleSystem* ps_SwordHit;
+	UPROPERTY(EditAnywhere, Category = "VFX")
+	UParticleSystem* ps_SwordHitFinish;
 
 	UPROPERTY(BlueprintReadWrite)
 	bool bIsAttacking;
