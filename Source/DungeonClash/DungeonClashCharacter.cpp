@@ -14,6 +14,8 @@
 #include "PlayerMeleeCombatComponent.h"
 #include "HealthComponent.h"
 #include "GameManager.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
 
 ADungeonClashCharacter::ADungeonClashCharacter()
 {
@@ -567,6 +569,16 @@ void ADungeonClashCharacter::HealAnimAddHealth()
 
 	// play the heal sound
 	PlaySound(sb_Heal, .6f);
+
+	// spawn the heal particles
+	if (ns_HealParticles != NULL)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+			GetWorld(),
+			ns_HealParticles,
+			GetActorLocation()
+		);
+	}
 }
 
 void ADungeonClashCharacter::OnHealAnimEnd()

@@ -159,6 +159,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Audio")
 	USoundBase* sb_CantHeal;
 
+	// Particles
+	UPROPERTY(EditAnywhere, Category = "VFX")
+	class UNiagaraSystem* ns_HealParticles;
+
 public:
 
 	/** Constructor */

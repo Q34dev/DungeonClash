@@ -22,7 +22,8 @@ public class DungeonClash : ModuleRules
 			"Slate",
 			"SlateCore",
             "NavigationSystem",
-            "GameplayCameras"
+            "GameplayCameras",
+			"Niagara"
         });
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
