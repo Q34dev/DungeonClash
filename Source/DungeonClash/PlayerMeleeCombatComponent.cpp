@@ -122,6 +122,9 @@ void UPlayerMeleeCombatComponent::OnSlashBegin()
 {
 	bShouldDealDamage = true;
 
+	// clear the hit actors array
+	HitActors.Empty();
+
 	if (ParentCharacter)
 	{
 		// enable sword collision
@@ -186,6 +189,9 @@ void UPlayerMeleeCombatComponent::OnSlashEnd()
 		ParentCharacter->SwordCol->SetGenerateOverlapEvents(bShouldDealDamage);
 	}
 
+	// clear the hit actors array
+	HitActors.Empty();
+
 	// stop buffering the attack
 	bIsBufferingAttack = false;
 }
@@ -200,46 +206,36 @@ void UPlayerMeleeCombatComponent::AttackCooldownFinished()
 	bIsAttackOnCooldown = false;
 }
 
-void UPlayerMeleeCombatComponent::Hit(AActor* HitActor, UPrimitiveComponent* HitComp, FVector hitPoint)
+void UPlayerMeleeCombatComponent::Hit(UHealthComponent* HitActor, FVector hitPoint)
 {
 	// check if is the finishing hit
 	bool finishingHit = attackComboIndex == 2;
 
-	UHealthComponent* HitActorHealthComp = HitActor->GetComponentByClass<UHealthComponent>();
-	if (IsValid(HitActorHealthComp) &&
-		HitActorHealthComp->Hitbox == HitComp &&
-		!HitActorHealthComp->bIsDead)
-	{ // if the hit actor has a health component
-	  // and the hit collision component is the hitbox of the hit actor
-	  // and the actor is not dead
+	float dealtDamage = finishingHit ? attackFinishDamage : attackComboDamage;
 
-		float dealtDamage = finishingHit ? attackFinishDamage : attackComboDamage;
+	// deal damage to the hit actor
+	HitActor->TakeDamage(dealtDamage);
 
-		// deal damage to the hit actor
-		HitActorHealthComp->TakeDamage(dealtDamage);
-
-		ACharacter* HitCharacter = Cast<ACharacter>(HitActor);
-		if (IsValid(HitCharacter))
+	ACharacter* HitCharacter = Cast<ACharacter>(HitActor->GetOwner());
+	if (IsValid(HitCharacter))
+	{
+		UCharacterMovementComponent* MovComp = HitCharacter->GetCharacterMovement();
+		if (IsValid(MovComp))
 		{
-			UCharacterMovementComponent* MovComp = HitCharacter->GetCharacterMovement();
-			if (IsValid(MovComp))
-			{
-				// knock the hit actor back:
+			// knock the hit actor back:
 
-				FVector PlayerLocation = GetOwner()->GetActorLocation();
-				FVector HitActorLocation = HitCharacter->GetActorLocation();
+			FVector PlayerLocation = GetOwner()->GetActorLocation();
+			FVector HitActorLocation = HitCharacter->GetActorLocation();
 
-				FVector KnockbackDir = HitActorLocation - PlayerLocation;
-				KnockbackDir.Normalize();
-				KnockbackDir.Z = attackKnockbackDirZ;
+			FVector KnockbackDir = HitActorLocation - PlayerLocation;
+			KnockbackDir.Normalize();
+			KnockbackDir.Z = attackKnockbackDirZ;
 
-				float knockbackForce = finishingHit ? attackFinishKnockbackForce : attackComboKnockbackForce;
+			float knockbackForce = finishingHit ? attackFinishKnockbackForce : attackComboKnockbackForce;
 
-				HitCharacter->LaunchCharacter(KnockbackDir * knockbackForce, true, true);
-			}
+			HitCharacter->LaunchCharacter(KnockbackDir * knockbackForce, true, true);
 		}
 	}
-	else return;
 
 	// play the hit sounds
 	PlaySound(sb_HitCombo);
@@ -266,6 +262,19 @@ void UPlayerMeleeCombatComponent::OnSwordOverlapBegin(UPrimitiveComponent* Overl
 	if (!IsValid(OtherActor)) return;
 	if (OtherActor == GetOwner()) return;
 	
+	// check if the hit actor can be damaged (and the hit collision component is the hitbox)
+	UHealthComponent* HitActorHealthComp = OtherActor->GetComponentByClass<UHealthComponent>();
+	if (!IsValid(HitActorHealthComp) ||
+		HitActorHealthComp->Hitbox != OtherComp ||
+		HitActorHealthComp->bIsDead)
+		return;
+
+	// check if the hit actor was not hit yet during the current attack
+	if (HitActors.Contains(HitActorHealthComp)) return;
+
+	// add the hit actor to the array
+	HitActors.Add(HitActorHealthComp);
+
 	FVector hitPoint = OtherActor->GetActorLocation();
 
 	FHitResult HitRes;
@@ -280,7 +289,7 @@ void UPlayerMeleeCombatComponent::OnSwordOverlapBegin(UPrimitiveComponent* Overl
 	if (lineTraceHit && HitRes.GetComponent() == OverlappedComp)
 		hitPoint = HitRes.ImpactPoint;
 
-	Hit(OtherActor, OtherComp, hitPoint);
+	Hit(HitActorHealthComp, hitPoint);
 }
 
 void UPlayerMeleeCombatComponent::PlaySound(USoundBase* SB)

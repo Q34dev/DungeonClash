@@ -97,11 +97,15 @@ public:
 	void AttackCooldownFinished();
 	bool bIsAttackOnCooldown = false;
 
-	void Hit(AActor* HitActor, UPrimitiveComponent* HitComp, FVector hitPoint);
+	void Hit(UHealthComponent* HitActor, FVector hitPoint);
 
 	// Sword collision
 	UFUNCTION()
 	void OnSwordOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 	
 	void PlaySound(USoundBase* SB);
+
+private:
+	// A container that stores actors that were hit during the current attack
+	TArray<UHealthComponent*> HitActors;
 };
