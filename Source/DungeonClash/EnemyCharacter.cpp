@@ -247,8 +247,9 @@ void AEnemyCharacter::OnHealthUpdate(float newHealth, float previousHealth, floa
 
 void AEnemyCharacter::OnDeath()
 {
-	// play the death animation
-	if (IsValid(am_Death)) GetMesh()->GetAnimInstance()->Montage_Play(am_Death);
+	// play a random death animation
+	int amInd = FMath::RandRange(0, am_Death.Num() - 1);
+	if (IsValid(am_Death[amInd])) GetMesh()->GetAnimInstance()->Montage_Play(am_Death[amInd]);
 
 	// start the death timer
 	GetWorld()->GetTimerManager().SetTimer
@@ -256,7 +257,7 @@ void AEnemyCharacter::OnDeath()
 		DeathTimerHandle,
 		this,
 		&AEnemyCharacter::DeathFinished,
-		deathAnimDuration,
+		deathAnimDurations[amInd],
 		false
 	);
 }

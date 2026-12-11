@@ -43,13 +43,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Animation")
 	UAnimMontage* am_Attack;
 
-	// Death animation montage
+	// Death animation montages
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Animation")
-	UAnimMontage* am_Death;
+	TArray<UAnimMontage*> am_Death;
 
-	// The death animation duration
+	// The death animation durations
 	UPROPERTY(EditAnywhere, Category = "Animation")
-	float deathAnimDuration = 1.f;
+	TArray<float> deathAnimDurations;
 
 	// Enemy attack damage value
 	UPROPERTY(EditAnywhere, Category = "Attack")
