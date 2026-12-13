@@ -25,6 +25,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Audio")
 	USoundBase* sb_PickedUp;
 
+	// Item picked up particles
+	UPROPERTY(EditAnywhere, Category = "VFX")
+	class UNiagaraSystem* ns_PickUpParticles;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

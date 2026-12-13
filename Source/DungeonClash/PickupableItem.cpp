@@ -2,6 +2,7 @@
 #include "Components/BoxComponent.h"
 #include "DungeonClashCharacter.h"
 #include "Components/CapsuleComponent.h"
+#include "NiagaraFunctionLibrary.h"
 
 // Sets default values
 APickupableItem::APickupableItem()
@@ -34,10 +35,22 @@ void APickupableItem::Tick(float DeltaTime)
 
 void APickupableItem::PickedUp()
 {
+	if (!IsValid(GetWorld())) return;
+
 	// play the picked up sound
-	if (IsValid(sb_PickedUp) && IsValid(GetWorld()))
+	if (IsValid(sb_PickedUp))
 	{
 		UGameplayStatics::PlaySoundAtLocation(GetWorld(), sb_PickedUp, GetActorLocation());
+	}
+
+	// spawn the pick up particles
+	if (ns_PickUpParticles != NULL)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+			GetWorld(),
+			ns_PickUpParticles,
+			PickupTrigger->GetComponentLocation()
+		);
 	}
 }
 
