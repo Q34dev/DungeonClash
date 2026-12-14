@@ -4,6 +4,8 @@
 #include "EnemyManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "ActorSequenceComponent.h"
+#include "ActorSequencePlayer.h"
 
 // Sets default values
 AEnemyRoomManager::AEnemyRoomManager()
@@ -24,7 +26,7 @@ void AEnemyRoomManager::BeginPlay()
 	Super::BeginPlay();
 
 	// deactivate the barriers at the start to let the player in
-	SetBarriersActive(false, false);
+	SetBarriersActive(false, false, false);
 }
 
 // Called every frame
@@ -33,20 +35,41 @@ void AEnemyRoomManager::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 }
 
-void AEnemyRoomManager::SetBarriersActive(bool active, bool playSound)
+void AEnemyRoomManager::SetBarriersActive(bool active, bool playAnim, bool playSound)
 {
 	for (AActor* Barrier : GatewayBarriers)
 	{ // iterate through all gateway barriers
 
-		// show/hide the barrier
-		Barrier->SetActorHiddenInGame(!active);
-		
 		// enable/disable barrier collision
 		Barrier->SetActorEnableCollision(active);
 		
 		// play the barrier open/close sound
 		if (playSound && IsValid(EnemyManager))
 			EnemyManager->PlayBarrierSound(Barrier, active);
+		
+		if (playAnim)
+		{
+			UActorSequenceComponent* BarrierCloseAnimSeq = Barrier->GetComponentByClass<UActorSequenceComponent>();
+			if (IsValid(BarrierCloseAnimSeq))
+			{
+				if (active)
+				{ // close
+
+					// play the barrier close animation
+					BarrierCloseAnimSeq->PlaySequence();
+				}
+				else
+				{ // open
+
+					UActorSequencePlayer* SeqPlayer = BarrierCloseAnimSeq->GetSequencePlayer();
+					if (IsValid(SeqPlayer))
+					{
+						// play the barrier close animation in reverse
+						SeqPlayer->PlayReverse();
+					}
+				}
+			}
+		}
 	}
 }
 
