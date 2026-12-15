@@ -31,6 +31,9 @@ void APickupableItem::BeginPlay()
 void APickupableItem::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	// rotate constantly
+	AddActorWorldRotation(FRotator(pitch, yaw, roll));
 }
 
 void APickupableItem::PickedUp()

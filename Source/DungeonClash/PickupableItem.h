@@ -29,6 +29,14 @@ public:
 	UPROPERTY(EditAnywhere, Category = "VFX")
 	class UNiagaraSystem* ns_PickUpParticles;
 
+	// Constant rotation values
+	UPROPERTY(EditAnywhere, Category = "Rotation")
+	float pitch;
+	UPROPERTY(EditAnywhere, Category = "Rotation")
+	float yaw;
+	UPROPERTY(EditAnywhere, Category = "Rotation")
+	float roll;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
