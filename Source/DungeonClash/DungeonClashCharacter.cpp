@@ -187,6 +187,8 @@ void ADungeonClashCharacter::Look(const FInputActionValue& Value)
 
 void ADungeonClashCharacter::DoAttack()
 {
+	if (IsDead()) return;
+
 	// can only attack if attacking is enabled
 	if (bAttackingDisabled) return;
 
@@ -200,6 +202,36 @@ void ADungeonClashCharacter::DoAttack()
 
 void ADungeonClashCharacter::OnDeath()
 {
+	if (!IsValid(am_Death))
+	{ // if there is no death animation
+
+		OnDeathFinished();
+		
+		// destroy the character
+		Destroy();
+		
+		return;
+	}
+
+	// play the death animation
+	GetMesh()->GetAnimInstance()->Montage_Play(am_Death);
+
+	// start the death timer
+	GetWorld()->GetTimerManager().SetTimer
+	(
+		DeathTimerHandle,
+		this,
+		&ADungeonClashCharacter::OnDeathFinished,
+		deathAnimDuration,
+		false
+	);
+}
+
+void ADungeonClashCharacter::OnDeathFinished()
+{
+	// pause the death animation
+	if (IsValid(GetMesh())) GetMesh()->bPauseAnims = true;
+
 	AActor* GameManagerActor = UGameplayStatics::GetActorOfClass(GetWorld(), AGameManager::StaticClass());
 	if (IsValid(GameManagerActor))
 	{
@@ -210,13 +242,19 @@ void ADungeonClashCharacter::OnDeath()
 			GameManager->PlayerDied();
 		}
 	}
+}
 
-	// destroy the character
-	Destroy();
+bool ADungeonClashCharacter::IsDead()
+{
+	if (!IsValid(HealthComp)) return false;
+
+	return HealthComp->bIsDead;
 }
 
 void ADungeonClashCharacter::DoMove(float Right, float Forward)
 {
+	if (IsDead()) return;
+
 	// can only move if is not currently dodge rolling
 	if (bIsDodgeRolling) return;
 
@@ -240,6 +278,8 @@ void ADungeonClashCharacter::DoMove(float Right, float Forward)
 
 void ADungeonClashCharacter::DoLook(float Yaw, float Pitch)
 {
+	if (IsDead()) return;
+
 	// can only look around with the camera if enabled
 	if (bLookingDisabled) return;
 
@@ -253,6 +293,8 @@ void ADungeonClashCharacter::DoLook(float Yaw, float Pitch)
 
 void ADungeonClashCharacter::DoJump()
 {
+	if (IsDead()) return;
+
 	// can only jump if enabled
 	if (bJumpingDisabled) return;
 
@@ -278,6 +320,8 @@ void ADungeonClashCharacter::DoJump()
 
 void ADungeonClashCharacter::DoJumpStart()
 {
+	if (IsDead()) return;
+
 	// can only jump if enabled
 	if (bJumpingDisabled) return;
 
@@ -416,6 +460,8 @@ int ADungeonClashCharacter::GetHealthPotionCount()
 
 void ADungeonClashCharacter::DoDodgeRoll()
 {
+	if (IsDead()) return;
+
 	// can only dodge roll if enabled
 	if (bDodgeRollingDisabled) return;
 
@@ -518,6 +564,8 @@ void ADungeonClashCharacter::DodgeRollTimelineFinished()
 void ADungeonClashCharacter::DoHeal()
 {
 	bool canHeal = true;
+
+	if (IsDead()) canHeal = false;
 
 	// can only heal if is on the ground
 	if (!GetCharacterMovement()->IsMovingOnGround()) canHeal = false;

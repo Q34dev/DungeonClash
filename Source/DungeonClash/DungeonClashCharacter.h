@@ -63,6 +63,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Animation")
 	UAnimMontage* am_Heal;
 
+	// Death animation montage
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Animation")
+	UAnimMontage* am_Death;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Animation")
+	float deathAnimDuration;
+
 	// Dodge roll animation montage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DodgeRoll")
 	UAnimMontage* am_DodgeRoll;
@@ -188,9 +194,12 @@ protected:
 	/** Called for attack input */
 	void DoAttack();
 
-	// character death method
+	// character death methods
 	UFUNCTION()
 	void OnDeath();
+	UFUNCTION()
+	void OnDeathFinished();
+	bool IsDead();
 
 public:
 
@@ -292,6 +301,8 @@ protected:
 	bool bIsBufferingJump = false;
 	bool bIsBufferingDodgeRoll = false;
 	bool bCanBufferDodgeRoll = false;
+
+	FTimerHandle DeathTimerHandle;
 
 	// the amount of health potions the player has
 	int healthPotionCount = 0;
