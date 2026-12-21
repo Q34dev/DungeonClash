@@ -67,6 +67,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "VFX")
 	UParticleSystem* ps_Death;
 
+	UPROPERTY(EditAnywhere, Category = "Skeleton")
+	FName centerBoneName;
+
 	void Attack();
 
 	void OnSlashBegin(); // Anim Notify State Start
