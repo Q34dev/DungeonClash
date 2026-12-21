@@ -35,6 +35,10 @@ public:
 	UPROPERTY()
 	class UHealthBar* HealthBar;
 
+	// Weapon mesh
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UStaticMeshComponent* WeaponMesh;
+
 	// Attack collision component
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	class USphereComponent* AttackCol;

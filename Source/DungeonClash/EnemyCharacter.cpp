@@ -23,6 +23,10 @@ AEnemyCharacter::AEnemyCharacter()
 	HealthBarWidgetComp = CreateDefaultSubobject<UWidgetComponent>(TEXT("EnemyHealthBar"));
 	HealthBarWidgetComp->SetupAttachment(GetMesh());
 
+	// Create the weapon mesh
+	WeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>("Weapon");
+	if (IsValid(WeaponMesh)) WeaponMesh->SetupAttachment(GetMesh(), "Weapon_Socket");
+
 	// Create the attack collision component
 	AttackCol = CreateDefaultSubobject<USphereComponent>("AttackCollision");
 	AttackCol->SetupAttachment(GetMesh(), "Attack_Socket");
