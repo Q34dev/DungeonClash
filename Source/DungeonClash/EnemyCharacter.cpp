@@ -223,6 +223,11 @@ void AEnemyCharacter::DeactivateEnemy()
 	HealthBarWidgetComp->SetVisibility(false);
 }
 
+int AEnemyCharacter::GetEnemyTypeIndex()
+{
+	return enemyTypeIndex;
+}
+
 void AEnemyCharacter::PlaySound(USoundBase* SB, float volumeMultiplier, float pitchRandomizeRange)
 {
 	// check if the enemy is not deactived

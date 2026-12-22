@@ -132,3 +132,11 @@ AActor* AEnemyRoomManager::GetEnemySpawnPoint(int waveIndex, int enemyIndex)
 
 	return SpawnPoints[spawnPointIndex];
 }
+
+int AEnemyRoomManager::GetEnemyTypeIndex(int waveIndex, int enemyIndex)
+{
+	if (waveIndex < 0 || waveIndex >= GetWaveCount()) return 0;
+	if (enemyIndex < 0 || enemyIndex >= GetEnemySpawnCountInWave(waveIndex)) return 0;
+
+	return WaveDataArray[waveIndex].EnemySpawnDataArray[enemyIndex].enemyTypeIndex;
+}

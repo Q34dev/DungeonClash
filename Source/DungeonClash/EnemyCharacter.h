@@ -87,6 +87,8 @@ public:
 	void ActivateEnemy();
 	void DeactivateEnemy();
 
+	int GetEnemyTypeIndex();
+
 	void PlaySound(USoundBase* SB, float volumeMultiplier = 1.f, float pitchRandomizeRange = .0f);
 
 protected:
@@ -101,6 +103,9 @@ protected:
 	FTimerHandle DeathTimerHandle;
 
 	bool bShouldDealDamage;
+
+	UPROPERTY(EditAnywhere, Category = "Enemy")
+	int enemyTypeIndex;
 
 private:
 	// A container that stores actors that were hit during the current attack

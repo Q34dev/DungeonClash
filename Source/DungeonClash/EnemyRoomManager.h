@@ -89,4 +89,7 @@ public:
 
 	// Returns the spawn point for a specific enemy in a specific wave
 	AActor* GetEnemySpawnPoint(int waveIndex, int enemyIndex);
+
+	// Returns the enemy type for a specific enemy in a specific wave
+	int GetEnemyTypeIndex(int waveIndex, int enemyIndex);
 };

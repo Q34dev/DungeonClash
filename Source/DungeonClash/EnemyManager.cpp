@@ -15,7 +15,9 @@ void AEnemyManager::BeginPlay()
 {
 	Super::BeginPlay();
 
-	EnemyPool.Empty();
+	EnemyPools.Empty();
+	for (int i = 0; i < EnemyBlueprints.Num(); i++)
+		EnemyPools.Add({});
 
 	waveCount = 0;
 	wavesLeft = 0;
@@ -40,14 +42,18 @@ void AEnemyManager::SpawnEnemy()
 	FVector SpawnLocation = SpawnPoint->GetActorLocation();
 	FRotator SpawnRotation = SpawnPoint->GetActorRotation();
 	
+	int enemyTypeIndex = CurrentEnemyRoom->GetEnemyTypeIndex(currentWaveIndex, currentEnemyIndex);
+	if (enemyTypeIndex < 0 || enemyTypeIndex >= EnemyBlueprints.Num())
+		enemyTypeIndex = 0;
+
 	AEnemyCharacter* SpawnedEnemy = nullptr;
 
-	if (EnemyPool.Num() > 0)
-	{ // if there are any inactive enemies available in the pool
+	if (EnemyPools[enemyTypeIndex].Num() > 0)
+	{ // if there are any inactive enemies available in the corresponding pool
 
 		// get the last enemy from the pool
 		// and remove that enemy from the pool
-		SpawnedEnemy = EnemyPool.Pop();
+		SpawnedEnemy = EnemyPools[enemyTypeIndex].Pop();
 
 		// teleport the enemy to the spawn location
 		SpawnedEnemy->TeleportTo(SpawnLocation, SpawnRotation, false, true);
@@ -64,7 +70,7 @@ void AEnemyManager::SpawnEnemy()
 		SpawnParameters.Owner = this;
 		SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		
-		GetWorld()->SpawnActor<AEnemyCharacter>(EnemyBlueprint, SpawnLocation, SpawnRotation, SpawnParameters);
+		GetWorld()->SpawnActor<AEnemyCharacter>(EnemyBlueprints[enemyTypeIndex], SpawnLocation, SpawnRotation, SpawnParameters);
 	}
 
 	// play the spawn sound
@@ -210,8 +216,8 @@ void AEnemyManager::OnEnemyDied(class AEnemyCharacter* DeadEnemy)
 	// update the enemy count
 	enemiesLeftInWave--;
 
-	// add the enemy to the enemy pool
-	EnemyPool.Add(DeadEnemy);
+	// add the enemy to the corresponding enemy pool
+	EnemyPools[DeadEnemy->GetEnemyTypeIndex()].Add(DeadEnemy);
 
 	if (enemiesLeftInWave <= 0)
 	{ // when all enemies in the wave died

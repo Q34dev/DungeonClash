@@ -25,10 +25,10 @@ public:
 	float allWavesFinishedTime = 1.f;
 
 	UPROPERTY(EditAnywhere, Category = "Management")
-	TSubclassOf<AEnemyCharacter> EnemyBlueprint;
+	TArray<TSubclassOf<AEnemyCharacter>> EnemyBlueprints;
 
-	// A container that stores already spawned enemy actors
-	TArray<AEnemyCharacter*> EnemyPool;
+	// A container that stores containers that store already spawned enemy actors
+	TArray<TArray<AEnemyCharacter*>> EnemyPools;
 	
 	// Enemy spawn sound
 	UPROPERTY(EditAnywhere, Category = "Audio")
