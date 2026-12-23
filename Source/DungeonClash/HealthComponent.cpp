@@ -101,6 +101,11 @@ void UHealthComponent::SetIfInvincible(bool bSetInvincible)
 	bIsInvincible = bSetInvincible;
 }
 
+FVector UHealthComponent::GetKnockbackMultiplier()
+{
+	return KnockbackMultiplier;
+}
+
 void UHealthComponent::PlaySound(USoundBase* SB, float volumeMultiplier, float pitchRandomizeRange)
 {
 	if (!IsValid(SB)) return;

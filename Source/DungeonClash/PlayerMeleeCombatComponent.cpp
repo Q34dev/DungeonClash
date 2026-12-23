@@ -233,7 +233,9 @@ void UPlayerMeleeCombatComponent::Hit(UHealthComponent* HitActor, FVector hitPoi
 
 			float knockbackForce = finishingHit ? attackFinishKnockbackForce : attackComboKnockbackForce;
 
-			HitCharacter->LaunchCharacter(KnockbackDir * knockbackForce, true, true);
+			FVector KnockbackMultiplier = HitActor->GetKnockbackMultiplier();
+
+			HitCharacter->LaunchCharacter(KnockbackDir * KnockbackMultiplier * knockbackForce, true, true);
 		}
 	}
 

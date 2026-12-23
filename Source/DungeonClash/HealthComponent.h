@@ -84,6 +84,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "VFX")
 	UParticleSystem* ps_DamageTaken;
 
+	UFUNCTION()
+	FVector GetKnockbackMultiplier();
+
 private:
+
+	UPROPERTY(EditAnywhere)
+	FVector KnockbackMultiplier;
+
 	void PlaySound(USoundBase* SB, float volumeMultiplier = 1.f, float pitchRandomizeRange = .0f);
 };
